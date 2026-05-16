@@ -10,6 +10,7 @@ import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell,
 } from "recharts";
+import { CategoryIcon, CATEGORY_META, getCategoryColor } from "@/components/category-icon";
 
 const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function formatMonth(yyyyMM: string) {
@@ -19,8 +20,6 @@ function formatMonth(yyyyMM: string) {
 function formatCurrency(n: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(n);
 }
-
-const CAT_COLORS = ["#2c9c6e","#38b2ac","#3182ce","#805ad5","#e53e3e","#d69e2e","#6b7280","#9f7aea"];
 
 const currentMonth = new Date().toISOString().slice(0, 7);
 
@@ -36,7 +35,10 @@ export default function Analytics() {
   );
 
   const chartData = (monthly ?? []).map((m) => ({ month: formatMonth(m.month), total: m.total, count: m.count }));
-  const catData = (categories ?? []).map((c, i) => ({ ...c, color: CAT_COLORS[i % CAT_COLORS.length] }));
+  const catData = (categories ?? []).map((c) => ({
+    ...c,
+    color: getCategoryColor(c.category),
+  }));
 
   const avgMonthly = chartData.length > 0
     ? chartData.reduce((s, m) => s + m.total, 0) / chartData.length
@@ -155,14 +157,17 @@ export default function Analytics() {
                   <div className="space-y-3">
                     {catData.map((c) => (
                       <div key={c.category} data-testid={`cat-row-${c.category}`}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-medium text-foreground">{c.category}</span>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center gap-2">
+                            <CategoryIcon category={c.category} size="sm" />
+                            <span className="text-sm font-medium text-foreground">{c.category}</span>
+                          </div>
                           <div className="flex items-center gap-3">
                             <span className="text-xs text-muted-foreground">{formatCurrency(c.total)}</span>
-                            <span className="text-sm font-semibold text-foreground">{c.percentage}%</span>
+                            <span className="text-sm font-semibold text-foreground w-8 text-right">{c.percentage}%</span>
                           </div>
                         </div>
-                        <div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
+                        <div className="w-full h-2 bg-secondary rounded-full overflow-hidden ml-10">
                           <div
                             className="h-full rounded-full transition-all"
                             style={{ width: `${c.percentage}%`, background: c.color }}

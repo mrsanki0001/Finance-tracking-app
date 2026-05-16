@@ -13,15 +13,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import AddExpenseDialog from "@/components/add-expense-dialog";
-import { Plus, Search, Trash2, Tag } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
+import { CategoryIcon } from "@/components/category-icon";
 
 const CATEGORIES = ["Food", "Transport", "Housing", "Entertainment", "Health", "Shopping", "Utilities", "Other"];
 
-const CATEGORY_COLORS: Record<string, string> = {
-  Food: "#2c9c6e", Transport: "#38b2ac", Housing: "#3182ce",
-  Entertainment: "#805ad5", Health: "#e53e3e", Shopping: "#d69e2e",
-  Utilities: "#6b7280", Other: "#9f7aea",
-};
 
 function formatCurrency(n: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
@@ -143,12 +139,7 @@ export default function Expenses() {
               <div className="divide-y divide-border">
                 {filtered.map((e) => (
                   <div key={e.id} data-testid={`expense-item-${e.id}`} className="flex items-center gap-4 px-6 py-4 hover:bg-muted/30 transition-colors group">
-                    <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                      style={{ background: `${CATEGORY_COLORS[e.category] ?? "#6b7280"}18` }}
-                    >
-                      <Tag className="w-4 h-4" style={{ color: CATEGORY_COLORS[e.category] ?? "#6b7280" }} />
-                    </div>
+                    <CategoryIcon category={e.category} size="md" />
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-foreground text-sm">{e.description}</p>
                       <div className="flex items-center gap-2 mt-0.5">

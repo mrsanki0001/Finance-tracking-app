@@ -9,10 +9,11 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart,
 } from "recharts";
 import {
-  TrendingUp, TrendingDown, DollarSign, Receipt, Tag, Plus, ArrowUpRight,
+  TrendingUp, TrendingDown, DollarSign, Receipt, Plus, ArrowUpRight,
 } from "lucide-react";
 import { Link } from "wouter";
 import AddExpenseDialog from "@/components/add-expense-dialog";
+import { CategoryIcon, getCategoryColor } from "@/components/category-icon";
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -25,11 +26,6 @@ function formatCurrency(n: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(n);
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  Food: "#2c9c6e", Transport: "#38b2ac", Housing: "#3182ce",
-  Entertainment: "#805ad5", Health: "#e53e3e", Shopping: "#d69e2e",
-  Utilities: "#6b7280", Other: "#9f7aea",
-};
 
 export default function Dashboard() {
   const [addOpen, setAddOpen] = useState(false);
@@ -193,12 +189,7 @@ export default function Dashboard() {
                   <div className="space-y-1">
                     {recent.map((e) => (
                       <div key={e.id} data-testid={`expense-row-${e.id}`} className="flex items-center gap-3 py-2.5 border-b border-border last:border-0">
-                        <div
-                          className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                          style={{ background: `${CATEGORY_COLORS[e.category] ?? "#6b7280"}18` }}
-                        >
-                          <Tag className="w-3.5 h-3.5" style={{ color: CATEGORY_COLORS[e.category] ?? "#6b7280" }} />
-                        </div>
+                        <CategoryIcon category={e.category} size="sm" />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-foreground truncate">{e.description}</p>
                           <p className="text-xs text-muted-foreground">{e.category}</p>
