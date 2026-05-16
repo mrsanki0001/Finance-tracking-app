@@ -68,6 +68,22 @@ export interface MonthlySummary {
   count: number;
 }
 
+export interface MonthlyCandle {
+  month: string;
+  /** Avg daily spend in first half of month (days 1-15) */
+  open: number;
+  /** Avg daily spend in second half of month (days 16+) */
+  close: number;
+  /** Max single-day spending */
+  high: number;
+  /** Min non-zero single-day spending */
+  low: number;
+  total: number;
+  count: number;
+  /** true when close >= open (spending accelerating) */
+  bullish: boolean;
+}
+
 export interface CategorySummary {
   category: string;
   total: number;
@@ -153,5 +169,13 @@ export type GetCategorySummaryParams = {
  * @nullable
  */
 month?: string | null;
+};
+
+export type GetMonthlyCandleDataParams = {
+/**
+ * Number of months to include (default 12)
+ * @nullable
+ */
+months?: number | null;
 };
 

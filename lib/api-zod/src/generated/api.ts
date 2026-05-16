@@ -175,6 +175,26 @@ export const GetCategorySummaryResponse = zod.array(GetCategorySummaryResponseIt
 
 
 /**
+ * @summary Get candlestick OHLC data aggregated by month
+ */
+export const GetMonthlyCandleDataQueryParams = zod.object({
+  "months": zod.coerce.number().nullish().describe('Number of months to include (default 12)')
+})
+
+export const GetMonthlyCandleDataResponseItem = zod.object({
+  "month": zod.string(),
+  "open": zod.number().describe('Avg daily spend in first half of month (days 1-15)'),
+  "close": zod.number().describe('Avg daily spend in second half of month (days 16+)'),
+  "high": zod.number().describe('Max single-day spending'),
+  "low": zod.number().describe('Min non-zero single-day spending'),
+  "total": zod.number(),
+  "count": zod.number(),
+  "bullish": zod.boolean().describe('true when close >= open (spending accelerating)')
+})
+export const GetMonthlyCandleDataResponse = zod.array(GetMonthlyCandleDataResponseItem)
+
+
+/**
  * @summary Get high-level expense stats for dashboard
  */
 export const GetExpenseOverviewResponse = zod.object({

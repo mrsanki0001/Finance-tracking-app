@@ -163,6 +163,65 @@ router.get("/expenses/summary/overview", requireAuth(), async (req, res) => {
   });
 });
 
+router.get("/expenses/summary/candle", requireAuth(), async (req, res) => {
+  const { userId: clerkId } = getAuth(req);
+  if (!clerkId) return res.status(401).json({ error: "Unauthorized" });
+
+  const months = Math.min(parseInt(String(req.query.months ?? "12")), 36) || 12;
+
+  const result = await db.execute(sql`
+    WITH daily AS (
+      SELECT
+        date_trunc('month', date::date) AS month,
+        date::date AS day,
+        EXTRACT(DAY FROM date::date) AS day_num,
+        SUM(amount::numeric) AS day_total
+      FROM ${expensesTable}
+      WHERE user_id = ${clerkId}
+        AND date::date >= (date_trunc('month', NOW()) - (${months - 1} || ' months')::interval)
+      GROUP BY month, day, day_num
+    )
+    SELECT
+      TO_CHAR(month, 'YYYY-MM') AS month,
+      ROUND(AVG(day_total) FILTER (WHERE day_num <= 15), 2) AS open,
+      ROUND(AVG(day_total) FILTER (WHERE day_num > 15), 2)  AS close,
+      ROUND(MAX(day_total), 2) AS high,
+      ROUND(MIN(day_total), 2) AS low,
+      ROUND(SUM(day_total), 2) AS total,
+      COUNT(*) AS count
+    FROM daily
+    GROUP BY month
+    ORDER BY month ASC
+  `);
+
+  const rows = result.rows as Array<{
+    month: string;
+    open: string | null;
+    close: string | null;
+    high: string;
+    low: string;
+    total: string;
+    count: string;
+  }>;
+
+  return res.json(
+    rows.map((r) => {
+      const open = parseFloat(r.open ?? "0");
+      const close = parseFloat(r.close ?? "0");
+      return {
+        month: r.month,
+        open,
+        close,
+        high: parseFloat(r.high),
+        low: parseFloat(r.low),
+        total: parseFloat(r.total),
+        count: parseInt(r.count),
+        bullish: close >= open,
+      };
+    })
+  );
+});
+
 router.get("/expenses/:id", requireAuth(), async (req, res) => {
   const { userId: clerkId } = getAuth(req);
   if (!clerkId) return res.status(401).json({ error: "Unauthorized" });

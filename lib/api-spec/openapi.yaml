@@ -214,6 +214,27 @@ paths:
                 items:
                   $ref: "#/components/schemas/CategorySummary"
 
+  /expenses/summary/candle:
+    get:
+      operationId: getMonthlyCandleData
+      tags: [expenses]
+      summary: Get candlestick OHLC data aggregated by month
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: ["integer", "null"]
+          description: Number of months to include (default 12)
+      responses:
+        "200":
+          description: Monthly candlestick data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyCandle"
+
   /expenses/summary/overview:
     get:
       operationId: getExpenseOverview
@@ -404,6 +425,32 @@ components:
           type: number
         count:
           type: integer
+
+    MonthlyCandle:
+      type: object
+      required: [month, open, close, high, low, total, count, bullish]
+      properties:
+        month:
+          type: string
+        open:
+          type: number
+          description: Avg daily spend in first half of month (days 1-15)
+        close:
+          type: number
+          description: Avg daily spend in second half of month (days 16+)
+        high:
+          type: number
+          description: Max single-day spending
+        low:
+          type: number
+          description: Min non-zero single-day spending
+        total:
+          type: number
+        count:
+          type: integer
+        bullish:
+          type: boolean
+          description: true when close >= open (spending accelerating)
 
     CategorySummary:
       type: object

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   useGetMonthlySummary, getGetMonthlySummaryQueryKey,
   useGetCategorySummary, getGetCategorySummaryQueryKey,
@@ -10,7 +9,8 @@ import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell,
 } from "recharts";
-import { CategoryIcon, CATEGORY_META, getCategoryColor } from "@/components/category-icon";
+import { CategoryIcon, getCategoryColor } from "@/components/category-icon";
+import { CandlestickChart } from "@/components/candlestick-chart";
 
 const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function formatMonth(yyyyMM: string) {
@@ -110,6 +110,11 @@ export default function Analytics() {
               )}
             </CardContent>
           </Card>
+
+          {/* Candlestick chart */}
+          <div className="mb-6">
+            <CandlestickChart months={12} />
+          </div>
 
           {/* Category breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

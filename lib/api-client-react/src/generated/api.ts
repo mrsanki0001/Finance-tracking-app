@@ -28,9 +28,11 @@ import type {
   ExpenseOverview,
   ExpenseUpdate,
   GetCategorySummaryParams,
+  GetMonthlyCandleDataParams,
   GetMonthlySummaryParams,
   HealthStatus,
   ListExpensesParams,
+  MonthlyCandle,
   MonthlySummary,
   Plan,
   PortalSession,
@@ -806,6 +808,90 @@ export function useGetCategorySummary<TData = Awaited<ReturnType<typeof getCateg
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCategorySummaryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetMonthlyCandleDataUrl = (params?: GetMonthlyCandleDataParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/expenses/summary/candle?${stringifiedParams}` : `/api/expenses/summary/candle`
+}
+
+/**
+ * @summary Get candlestick OHLC data aggregated by month
+ */
+export const getMonthlyCandleData = async (params?: GetMonthlyCandleDataParams, options?: RequestInit): Promise<MonthlyCandle[]> => {
+
+  return customFetch<MonthlyCandle[]>(getGetMonthlyCandleDataUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMonthlyCandleDataQueryKey = (params?: GetMonthlyCandleDataParams,) => {
+    return [
+    `/api/expenses/summary/candle`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMonthlyCandleDataQueryOptions = <TData = Awaited<ReturnType<typeof getMonthlyCandleData>>, TError = ErrorType<unknown>>(params?: GetMonthlyCandleDataParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonthlyCandleData>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonthlyCandleDataQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonthlyCandleData>>> = ({ signal }) => getMonthlyCandleData(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonthlyCandleData>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMonthlyCandleDataQueryResult = NonNullable<Awaited<ReturnType<typeof getMonthlyCandleData>>>
+export type GetMonthlyCandleDataQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get candlestick OHLC data aggregated by month
+ */
+
+export function useGetMonthlyCandleData<TData = Awaited<ReturnType<typeof getMonthlyCandleData>>, TError = ErrorType<unknown>>(
+ params?: GetMonthlyCandleDataParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMonthlyCandleData>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMonthlyCandleDataQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
